@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>rykco</title>
+    <script src="https://cdn.jsdelivr.net/npm/figlet@1.6.0/lib/figlet.min.js"></script>
+    <style>
+        :root {
+            /* Permanent Dark Theme (Grey, not black) */
+            --bg: #1a1a1a; 
+            --text: #e0e0e0;
+            --accent: #0070f3;
+            --secondary: #888888;
+            --footer-color: #444444;
+        }
+
+        body {
+            font-family: -apple-system, system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .content { text-align: center; padding: 20px; max-width: 95vw; }
+        
+        #ascii-link { text-decoration: none; color: inherit; display: inline-block; transition: color 0.2s; }
+        #ascii-link:hover { color: var(--accent); }
+
+pre {
+            font-family: "Courier New", Courier, monospace;
+            line-height: 1.1;
+            /* Scalable font size based on screen width */
+            font-size: 1.6vw; 
+            white-space: pre;
+            margin-bottom: 2rem;
+            min-height: 120px;
+            /* Centers the ASCII block if it's narrower than the container */
+            display: inline-block; 
+            text-align: left;
+        }
+
+        /* Responsive adjustments for phones */
+        @media (max-width: 600px) { 
+            pre { 
+                font-size: 2.5vw; /* Makes font larger relative to the small screen */
+            } 
+        }
+        
+        /* Responsive adjustments for very large monitors */
+        @media (min-width: 1800px) {
+            pre {
+                font-size: 25px; /* Caps the size so it doesn't get ridiculously huge */
+            }
+        }
+
+        p { color: var(--secondary); margin-bottom: 2rem; font-size: 1.1rem; }
+        
+        .links { display: flex; gap: 15px; justify-content: center; }
+        .links a { text-decoration: none; color: var(--accent); font-weight: 500; transition: opacity 0.2s; }
+        .links a:hover { opacity: 0.7; }
+        
+        footer {
+            position: absolute;
+            bottom: 2rem;
+            font-size: 0.8rem;
+            color: var(--footer-color);
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        #font-display { display: block; font-style: italic; margin-top: 5px; }
+
+        @media (max-width: 600px) { pre { font-size: 8px; } }
+    </style>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+
+<script defer src="https://umami.rykco.org/script.js" data-website-id="2de05e6b-c66c-4d8e-b591-2b5b8ed66003"></script>
+</head>
+<body>
+
+    <div class="content">
+        <a href="https://dash.rykco.org" id="ascii-link">
+            <pre id="ascii-container">rykco</pre>
+        </a>
+        <p>Building a webpage... </p>
+        <div class="links">
+            <a href="#projects">Projects</a>
+            <a href="#blog">Blog</a>
+            <a href="https://github.com/rykco">GitHub</a>
+            <a href="mailto:hello@rykco.org">Contact</a>
+        </div>
+    </div>
+
+    <footer>
+        <div>&copy; 2026 rykco.org</div>
+        <div id="font-display">Font: Loading...</div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+            if (typeof figlet !== 'undefined') {
+                figlet.defaults({ fontPath: './fonts/' });
+
+                try {
+                    // Fetch the external font list
+                    const response = await fetch('fontlist.txt');
+                    const text = await response.text();
+                    // Split by line and clean up whitespace
+                    const myFonts = text.split('\n').map(f => f.trim()).filter(f => f.length > 0);
+
+                    const container = document.getElementById('ascii-container');
+                    const fontDisplay = document.getElementById('font-display');
+                    
+                    // Pick random font
+                    const chosenFont = myFonts[Math.floor(Math.random() * myFonts.length)];
+
+                    // Render and update footer
+                    figlet.text('rykco', { font: chosenFont }, function(err, data) {
+                        if (err) {
+                            console.error("Error rendering font:", chosenFont);
+                            return;
+                        }
+                        container.innerHTML = data;
+                        fontDisplay.innerText = `Font: ${chosenFont}`;
+                    });
+                } catch (e) {
+                    console.error("Could not load fontlist.txt", e);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
